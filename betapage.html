@@ -25,22 +25,26 @@ p.lead { color:var(--ink-soft); max-width:40ch; margin:0 auto 26px; }
     width:100%; padding:10px 12px; border:2px solid var(--kraft-line); border-radius:8px;
     font-family:'Inter',sans-serif; font-size:0.92rem; background:var(--face); color:var(--ink);
 }
-.email-row { display:flex; gap:8px; align-items:stretch; }
-.email-row input { flex:1; }
+.email-row { position:relative; }
+.email-row input { width:100%; padding-right:112px; }
 .email-send-btn {
-    flex:none; font-family:'Inter',sans-serif; font-weight:700; font-size:0.82rem;
+    position:absolute; top:3px; right:3px; bottom:3px;
+    font-family:'Inter',sans-serif; font-weight:700; font-size:0.82rem;
     padding:0 16px; border:2px solid var(--ink); border-radius:999px; cursor:pointer;
     background:var(--rare); color:var(--face); white-space:nowrap;
 }
 .email-send-btn:disabled { opacity:0.55; cursor:default; }
+.email-code-row { position:relative; }
+.email-code-row .email-send-btn { position:absolute; top:3px; right:3px; bottom:3px; }
+.email-code-row input { padding-right:92px; }
 .email-verify-why { display:block; text-align:right; margin-top:4px; }
 .email-verify-why button { background:none; border:0; font-family:inherit; font-size:0.76rem; color:var(--ink-soft); text-decoration:underline; cursor:pointer; padding:0; }
 .email-verify-note { margin-top:10px; background:#6C5CE7; color:#fff; border-radius:12px; padding:14px 16px; font-size:0.85rem; text-align:left; }
 .email-verify-note strong { display:block; font-size:0.95rem; margin-bottom:8px; }
 .email-verify-note ul { margin:8px 0 0 18px; padding:0; }
 .email-verify-note a { color:#fff; }
-.email-code-row { display:flex; gap:8px; align-items:stretch; margin-top:10px; }
-.email-code-row input { flex:1; letter-spacing:2px; }
+.email-code-row { margin-top:10px; }
+.email-code-row input { letter-spacing:2px; }
 .email-verify-status { font-size:0.8rem; margin-top:6px; text-align:left; min-height:1.2em; }
 .email-verify-status.ok { color:#2e7d4f; font-weight:700; }
 .email-verify-status.err { color:#b3392f; }
