@@ -584,6 +584,28 @@ footer {
 
 .field textarea { min-height: 80px; resize: vertical; }
 
+.email-row { position:relative; }
+.email-row input { padding-right:112px; }
+.email-send-btn {
+    position:absolute; top:3px; right:3px; bottom:3px;
+    font-family:'Inter',sans-serif; font-weight:700; font-size:0.82rem;
+    padding:0 16px; border:2px solid var(--ink); border-radius:999px; cursor:pointer;
+    background:var(--rare); color:var(--face); white-space:nowrap;
+}
+.email-send-btn:disabled { opacity:0.55; cursor:default; }
+.email-verify-why { display:block; text-align:right; margin-top:4px; }
+.email-verify-why button { background:none; border:0; font-family:inherit; font-size:0.76rem; color:var(--ink-soft); text-decoration:underline; cursor:pointer; padding:0; }
+.email-verify-note { margin-top:10px; background:#6C5CE7; color:#fff; border-radius:12px; padding:14px 16px; font-size:0.85rem; text-align:left; }
+.email-verify-note strong { display:block; font-size:0.95rem; margin-bottom:8px; }
+.email-verify-note ul { margin:8px 0 0 18px; padding:0; }
+.email-verify-note a { color:#fff; }
+.email-code-row { position:relative; margin-top:10px; }
+.email-code-row input { letter-spacing:2px; padding-right:92px; }
+.email-code-row .email-send-btn { position:absolute; top:3px; right:3px; bottom:3px; }
+.email-verify-status { font-size:0.8rem; margin-top:6px; }
+.email-verify-status.ok { color:#2e7d4f; font-weight:700; }
+.email-verify-status.err { color:#b3392f; }
+
 .radio-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.88rem; }
 .radio-row label { display: flex; align-items: center; gap: 6px; font-weight: 400; }
 
@@ -1060,7 +1082,26 @@ window.onRecaptchaLoad = function() { if (window.ensureCaptcha) window.ensureCap
             </div>
             <div class="field">
                 <label for="cust-email">Email <span class="hint">(I'll ask questions and let you know when it's ready)</span></label>
-                <input type="email" id="cust-email" required>
+                <div class="email-row">
+                    <input type="email" id="cust-email" required autocomplete="email">
+                    <button type="button" class="email-send-btn" id="email-send-btn">Send code</button>
+                </div>
+                <span class="email-verify-why"><button type="button" id="email-why-btn">learn why</button></span>
+                <div class="email-verify-note" id="email-why-note" hidden>
+                    <strong>iPrint verifies email addresses!</strong>
+                    Here's why:
+                    <ul>
+                        <li>To cut back on spam</li>
+                        <li>To avoid typos</li>
+                        <li>To use valid email addresses</li>
+                    </ul>
+                    Feedback is welcome (<a href="contact">isaacneal.com/contact</a>)
+                </div>
+                <div class="email-code-row" id="email-code-row" hidden>
+                    <input type="text" id="email-code" inputmode="numeric" maxlength="6" placeholder="6-digit code">
+                    <button type="button" class="email-send-btn" id="email-verify-btn">Verify</button>
+                </div>
+                <div class="email-verify-status" id="email-verify-status"></div>
             </div>
             <div class="field">
                 <label>Payment</label>
@@ -1842,6 +1883,106 @@ document.getElementById('cart-close').addEventListener('click', () => cartOverla
 cartOverlay.addEventListener('click', e => { if (e.target === cartOverlay) cartOverlay.classList.remove('open'); });
 
 // ---- Checkout / place order ----
+/* ---------- Email verification ---------- */
+const EMAIL_VERIFY_API_URL = "https://script.google.com/macros/s/AKfycbzFaNMJyxknk_qNCTIZ5g2_eKfx0kGXbiQZNbwIzVcHbCOnF-_HH15SVovKOGcLHl2E/exec";
+const emailInput = document.getElementById('cust-email');
+const emailSendBtn = document.getElementById('email-send-btn');
+const emailWhyBtn = document.getElementById('email-why-btn');
+const emailWhyNote = document.getElementById('email-why-note');
+const emailCodeRow = document.getElementById('email-code-row');
+const emailCodeInput = document.getElementById('email-code');
+const emailVerifyBtn = document.getElementById('email-verify-btn');
+const emailVerifyStatus = document.getElementById('email-verify-status');
+
+let verifiedEmail = '';   // the exact email address a token was issued for
+let verifyToken = '';
+
+function setVerifyStatus(msg, kind) {
+  emailVerifyStatus.textContent = msg || '';
+  emailVerifyStatus.className = 'email-verify-status' + (kind ? ' ' + kind : '');
+}
+
+function resetVerification() {
+  verifiedEmail = '';
+  verifyToken = '';
+  emailCodeRow.hidden = true;
+  emailCodeInput.value = '';
+  setVerifyStatus('', '');
+  emailSendBtn.disabled = false;
+  emailSendBtn.textContent = 'Send code';
+}
+
+emailInput.addEventListener('input', () => {
+  if (emailInput.value.trim().toLowerCase() !== verifiedEmail) {
+    if (verifiedEmail) resetVerification();
+  }
+});
+
+emailWhyBtn.addEventListener('click', () => {
+  emailWhyNote.hidden = !emailWhyNote.hidden;
+});
+
+emailSendBtn.addEventListener('click', () => {
+  const email = emailInput.value.trim();
+  if (!email || !emailInput.checkValidity()) {
+    setVerifyStatus('Enter a valid email address first.', 'err');
+    emailInput.focus();
+    return;
+  }
+  emailSendBtn.disabled = true;
+  emailSendBtn.textContent = 'Sending...';
+  setVerifyStatus('', '');
+  fetch(EMAIL_VERIFY_API_URL, { method: 'POST', body: JSON.stringify({ action: 'send_verify_code', email: email }) })
+    .then(res => res.json())
+    .then(data => {
+      emailSendBtn.disabled = false;
+      if (data && data.success) {
+        emailSendBtn.textContent = 'Resend code';
+        emailCodeRow.hidden = false;
+        emailCodeInput.focus();
+        setVerifyStatus('Code sent to ' + email + '.', '');
+      } else {
+        emailSendBtn.textContent = 'Send code';
+        setVerifyStatus((data && data.error) || 'Could not send a code. Try again.', 'err');
+      }
+    })
+    .catch(() => {
+      emailSendBtn.disabled = false;
+      emailSendBtn.textContent = 'Send code';
+      setVerifyStatus("Couldn't reach the server. Check your connection and try again.", 'err');
+    });
+});
+
+emailVerifyBtn.addEventListener('click', () => {
+  const email = emailInput.value.trim();
+  const code = emailCodeInput.value.trim();
+  if (!/^\d{6}$/.test(code)) {
+    setVerifyStatus('Enter the 6-digit code from your email.', 'err');
+    return;
+  }
+  emailVerifyBtn.disabled = true;
+  emailVerifyBtn.textContent = 'Checking...';
+  fetch(EMAIL_VERIFY_API_URL, { method: 'POST', body: JSON.stringify({ action: 'check_verify_code', email: email, code: code }) })
+    .then(res => res.json())
+    .then(data => {
+      emailVerifyBtn.disabled = false;
+      emailVerifyBtn.textContent = 'Verify';
+      if (data && data.success && data.verifyToken) {
+        verifiedEmail = email.toLowerCase();
+        verifyToken = data.verifyToken;
+        emailCodeRow.hidden = true;
+        setVerifyStatus('Email verified.', 'ok');
+      } else {
+        setVerifyStatus((data && data.error) || 'That code did not work.', 'err');
+      }
+    })
+    .catch(() => {
+      emailVerifyBtn.disabled = false;
+      emailVerifyBtn.textContent = 'Verify';
+      setVerifyStatus("Couldn't reach the server. Check your connection and try again.", 'err');
+    });
+});
+
 const checkoutForm = document.getElementById('checkout-form');
 const checkoutError = document.getElementById('checkout-error');
 const summaryPanel = document.getElementById('summary-panel');
@@ -1858,6 +1999,13 @@ checkoutForm.addEventListener('submit', e => {
     return;
   }
   if (!checkoutForm.reportValidity()) return;
+
+  if (emailInput.value.trim().toLowerCase() !== verifiedEmail || !verifyToken) {
+    checkoutError.textContent = 'Please verify your email before placing your order.';
+    checkoutError.style.display = 'block';
+    emailInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
 
   const payment = document.querySelector('input[name="payment"]:checked');
   if (!payment && !cartTotals().covered) {
@@ -1894,6 +2042,7 @@ checkoutForm.addEventListener('submit', e => {
     promoCode: promo ? promo.code : '',
     giftCardCode: giftCard ? giftCard.code : '',
     recaptchaToken: captchaToken,
+    verifyToken: verifyToken,
     ip: visitorIp
   };
   const usedPromo = promo;
@@ -1945,6 +2094,8 @@ checkoutForm.addEventListener('submit', e => {
       // not just because the checkout form was submitted.
       cart = [];
       saveCart();
+      resetVerification();
+      emailInput.value = '';
       if (usedGift) {
         giftCard = null;
         document.getElementById('gift-input-cart').value = '';
