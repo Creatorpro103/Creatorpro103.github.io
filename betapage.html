@@ -103,6 +103,7 @@ footer { border-top: 1px solid var(--line); padding: 28px 24px 48px; text-align:
         <h2 class="section-title">What Is Parkinson's Disease?</h2>
         <p>Parkinson's disease is a progressive condition that slowly breaks down a person's control over their own movement. It often begins with a small tremor in one hand, then over years can make walking, speaking, and even holding a cup harder and harder. There is currently no cure.</p>
         <p>More than 1.1 million people in the United States are living with Parkinson's, and nearly 90,000 more are diagnosed every year. It is the second most common neurodegenerative disease in the country, after Alzheimer's, and for most families, it eventually hits close to home.</p>
+        <p>Neurologists look for four hallmark signs: a resting tremor, slowed movement, muscle stiffness, and trouble with balance. Many people also notice changes years earlier, like disrupted sleep or a weakened sense of smell. There's no single blood test or scan that confirms it; a neurologist reaches a diagnosis by carefully observing these symptoms over time, which is part of why catching them early matters.</p>
     </div>
 
     <div class="card">
@@ -143,7 +144,7 @@ footer { border-top: 1px solid var(--line); padding: 28px 24px 48px; text-align:
 <script>
 const GOAL = 500;
 // Paste the Apps Script Web App URL (ends in /exec) once it's deployed.
-const GIVEBACK_API_URL = '';
+const GIVEBACK_API_URL = 'https://script.google.com/macros/s/AKfycbz9MmbHVaYIG-dHbNk9Qoaadvgm45bEvdjXIKNI5cKBH2A_ELJ9qcNLRU7qawSa96Ot/exec';
 
 function render(raised) {
   const pct = Math.max(0, Math.min(100, Math.round((raised / GOAL) * 100)));
