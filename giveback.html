@@ -74,6 +74,50 @@ header.hero {
     color: var(--face);
 }
 
+.seal {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    border: 3px solid var(--ink);
+    background: var(--face);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    box-shadow: 4px 4px 0 var(--ink);
+}
+.seal .seal-pct { font-family: 'Anton', sans-serif; font-size: 1.9rem; line-height: 1; color: var(--purple); }
+.seal .seal-label { font-size: 0.62rem; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-soft); margin-top: 3px; }
+
+.pledge-list {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+}
+.pledge-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--kraft-line);
+}
+.pledge-list li:last-child { border-bottom: none; }
+.pledge-check {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--purple);
+    color: var(--face);
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+}
+
 header.hero h1 { font-size: clamp(2rem, 6vw, 2.9rem); text-transform: uppercase; line-height: 1.1; }
 header.hero p { color: var(--ink-soft); margin: 14px auto 0; max-width: 46ch; }
 
@@ -181,9 +225,10 @@ footer {
 
 <div class="wrap">
     <header class="hero">
-        <span class="tag">Giveback</span>
+        <div class="seal"><span class="seal-pct">30%</span><span class="seal-label">Giveback</span></div>
+        <span class="tag">Official Giveback Program</span>
         <h1>30% Back To Parkinson's Research</h1>
-        <p>For every order, 30% goes toward Parkinson's disease research. No fine print, no minimums &mdash; it just happens in the background every time someone checks out.</p>
+        <p>iPrint Keychains donates 30% of proceeds from every order to support Parkinson's disease research, with no minimum order required.</p>
     </header>
 
     <div class="card">
@@ -198,13 +243,17 @@ footer {
             <div class="progress-fill" id="progress-fill"></div>
         </div>
         <div class="progress-pct" id="progress-pct">0% of the way there</div>
-        <div class="update-note">This total is updated by hand as orders come in &mdash; it is not a live payment feed.</div>
+        <div class="update-note">This total is updated manually as orders are tallied. It does not reflect a live payment feed.</div>
     </div>
 
     <div class="card explain">
-        <h2 class="section-title">Where it goes</h2>
-        <p>The giveback goes to the <a href="https://www.parkinson.org/gulfcoast" target="_blank" rel="noopener" style="color:var(--rare); font-weight:700;">Parkinson's Foundation Gulf Coast Chapter</a>, which serves people with Parkinson's across Louisiana, Mississippi, and Alabama and keeps donations local to fund research grants and care programs in our area.</p>
-        <p>iPrint Keychains is a small, student-run business &mdash; this is our way of putting a piece of every order toward something bigger.</p>
+        <h2 class="section-title">Our Commitment</h2>
+        <ul class="pledge-list">
+            <li><span class="pledge-check">&#10003;</span><span>30% of proceeds from every order is donated.</span></li>
+            <li><span class="pledge-check">&#10003;</span><span>Funds go directly to the <a href="https://www.parkinson.org/gulfcoast" target="_blank" rel="noopener" style="color:var(--rare); font-weight:700;">Parkinson's Foundation Gulf Coast Chapter</a>, serving Louisiana, Mississippi, and Alabama.</span></li>
+            <li><span class="pledge-check">&#10003;</span><span>Totals are tracked and published openly on this page.</span></li>
+        </ul>
+        <p style="margin-top:18px;">iPrint Keychains is a small, student-run business. This program is our commitment to supporting Parkinson's disease research with a portion of every order.</p>
     </div>
 
     <div class="cta-row">
