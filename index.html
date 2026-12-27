@@ -83,6 +83,37 @@ nav.top {
 
 .navlink:hover { border-color: var(--ink); }
 
+/* GIVEBACK BANNER */
+.giveback-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    text-align: center;
+    background: var(--epic);
+    color: var(--face);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.92rem;
+    padding: 13px 20px;
+    border-bottom: 3px solid var(--ink);
+}
+.giveback-banner:hover { filter: brightness(1.06); }
+.giveback-banner .gb-pill {
+    background: var(--face);
+    color: var(--ink);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    flex-shrink: 0;
+}
+.giveback-banner .gb-arrow { font-weight: 800; }
+
 /* CART BUTTON */
 #cart-btn {
     position: fixed;
@@ -342,6 +373,21 @@ section.set {
 }
 
 .add-cart-btn:hover { filter: brightness(1.05); }
+
+.amount-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.amount-chip {
+    background: var(--face);
+    color: var(--ink);
+    border: 2.5px solid var(--ink);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+}
+.amount-chip:hover { background: var(--kraft); }
+.amount-chip.selected { background: var(--epic); color: var(--face); }
 
 /* ELF BOX (its own section now, not mixed into the shop grid) */
 .elf-section { max-width: 480px; margin: 0 auto 20px; padding: 0 24px; }
@@ -811,6 +857,12 @@ window.onRecaptchaLoad = function() { if (window.ensureCaptcha) window.ensureCap
 <script src="https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoad&render=explicit" async defer></script>
 </head>
 <body>
+
+<a class="giveback-banner" href="giveback">
+    <span class="gb-pill">Giveback</span>
+    <span>We give back: 30% of every order supports Parkinson's research.</span>
+    <span class="gb-arrow">&rarr;</span>
+</a>
 
 <button id="cart-btn" type="button" aria-label="View cart">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
@@ -1325,6 +1377,27 @@ const TYPES = [
       <p class="hint" style="display:block; margin-top:-6px;">Custom requests need to be approved before printing, price depends on the design.</p>
       ${colorChart()}
     `
+  },
+  {
+    id: "donate",
+    label: "Donate",
+    desc: "Choose an amount to support our Giveback program.",
+    price: null,
+    frame: "var(--epic)",
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="#2B2012" stroke-width="1.5"><path d="M12 21s-7.2-4.35-9.5-8.5C1 9 2.5 5.5 6 5c2-.3 3.8.8 6 3 2.2-2.2 4-3.3 6-3 3.5.5 5 4 3.5 7.5C19.2 16.65 12 21 12 21z"/></svg>`,
+    fields: `
+      <div class="field">
+        <label for="dt-amount">How much would you like to donate?</label>
+        <div class="amount-row">
+          <button type="button" class="amount-chip" data-amount="5">$5</button>
+          <button type="button" class="amount-chip" data-amount="10">$10</button>
+          <button type="button" class="amount-chip" data-amount="25">$25</button>
+          <button type="button" class="amount-chip" data-amount="50">$50</button>
+        </div>
+        <input type="number" id="dt-amount" min="1" step="1" inputmode="decimal" placeholder="Custom amount" required>
+      </div>
+      <p class="hint" style="display:block; margin-top:-6px;">100% of this goes straight to the Giveback program, on top of the 30% from keychain sales.</p>
+    `
   }
 ];
 
@@ -1371,7 +1444,8 @@ function renderCartBadge() {
 const productGrid = document.getElementById('product-grid');
 TYPES.forEach(t => {
   const thumb = t.img ? `<img src="${t.img}" alt="${t.label} keychain">` : t.icon;
-  const priceLabel = t.price === null ? 'Price TBD' : ('$' + t.price);
+  const priceLabel = t.price !== null ? ('$' + t.price) : (t.id === 'donate' ? 'Choose amount' : 'Price TBD');
+  const btnLabel = t.id === 'donate' ? 'Choose amount &amp; Add to Cart' : 'Customize &amp; Add to Cart';
   productGrid.insertAdjacentHTML('beforeend', `
     <article class="tcard" style="--frame: ${t.frame}">
       <div class="photo">${thumb}</div>
@@ -1379,7 +1453,7 @@ TYPES.forEach(t => {
         <h3>${t.label}</h3>
         <p class="p-desc">${t.desc}</p>
         <div class="foot"><span class="value-tag">${priceLabel}</span></div>
-        <button type="button" class="add-cart-btn" data-open-type="${t.id}">Customize &amp; Add to Cart</button>
+        <button type="button" class="add-cart-btn" data-open-type="${t.id}">${btnLabel}</button>
       </div>
     </article>
   `);
@@ -1433,6 +1507,16 @@ function openCustomizeModal(typeId) {
   customizeOverlay.classList.add('open');
 }
 
+// Donate: clicking a preset amount chip fills the custom amount field.
+customizeFields.addEventListener('click', e => {
+  const chip = e.target.closest('.amount-chip');
+  if (!chip) return;
+  const amountInput = document.getElementById('dt-amount');
+  if (!amountInput) return;
+  amountInput.value = chip.dataset.amount;
+  customizeFields.querySelectorAll('.amount-chip').forEach(c => c.classList.toggle('selected', c === chip));
+});
+
 function closeCustomizeModal() {
   customizeOverlay.classList.remove('open');
   currentTypeId = null;
@@ -1474,12 +1558,22 @@ customizeForm.addEventListener('submit', e => {
   const t = TYPES.find(x => x.id === currentTypeId);
   if (!t) return;
 
-  const fields = collectFields(customizeFields);
+  let price = t.price;
+  let fields;
+  if (t.id === 'donate') {
+    const amount = Math.round(parseFloat(document.getElementById('dt-amount').value) * 100) / 100;
+    if (!amount || amount <= 0) return;
+    price = amount;
+    fields = [{ label: 'Donation amount', value: money(amount) }];
+  } else {
+    fields = collectFields(customizeFields);
+  }
+
   cart.push({
     cartId: 'c' + Date.now() + Math.random().toString(36).slice(2, 7),
     typeId: t.id,
     typeLabel: t.label,
-    price: t.price,
+    price: price,
     fields: fields
   });
   saveCart();
