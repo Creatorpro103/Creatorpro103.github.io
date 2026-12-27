@@ -117,7 +117,7 @@ footer { border-top: 1px solid var(--line); padding: 28px 24px 48px; text-align:
             <div class="progress-fill" id="progress-fill"></div>
         </div>
         <div class="progress-pct" id="progress-pct">0% of the way there</div>
-        <div class="update-note">This total is updated manually as orders are tallied. It does not reflect a live payment feed.</div>
+        <div class="update-note">This total updates automatically from completed orders (it may take a few minutes to reflect a new one).</div>
     </div>
 
     <div class="card explain">
@@ -142,16 +142,28 @@ footer { border-top: 1px solid var(--line); padding: 28px 24px 48px; text-align:
 
 <script>
 const GOAL = 500;
-const RAISED = 0;
+// Paste the Apps Script Web App URL (ends in /exec) once it's deployed.
+const GIVEBACK_API_URL = '';
 
-const pct = Math.max(0, Math.min(100, Math.round((RAISED / GOAL) * 100)));
-document.getElementById('raised-amount').textContent = '$' + RAISED.toLocaleString();
-document.getElementById('goal-label').textContent = 'of $' + GOAL.toLocaleString() + ' goal';
-document.getElementById('progress-pct').textContent = pct + '% of the way there';
-document.getElementById('progress-track').setAttribute('aria-valuenow', String(pct));
-requestAnimationFrame(function () {
-  document.getElementById('progress-fill').style.width = pct + '%';
-});
+function render(raised) {
+  const pct = Math.max(0, Math.min(100, Math.round((raised / GOAL) * 100)));
+  document.getElementById('raised-amount').textContent = '$' + raised.toLocaleString(undefined, { maximumFractionDigits: 0 });
+  document.getElementById('goal-label').textContent = 'of $' + GOAL.toLocaleString() + ' goal';
+  document.getElementById('progress-pct').textContent = pct + '% of the way there';
+  document.getElementById('progress-track').setAttribute('aria-valuenow', String(pct));
+  requestAnimationFrame(function () {
+    document.getElementById('progress-fill').style.width = pct + '%';
+  });
+}
+
+if (GIVEBACK_API_URL) {
+  fetch(GIVEBACK_API_URL)
+    .then(function (res) { return res.json(); })
+    .then(function (data) { render(Number(data.raised) || 0); })
+    .catch(function () { render(0); });
+} else {
+  render(0);
+}
 </script>
 
 </body>
