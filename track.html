@@ -157,9 +157,11 @@ const STEPS = [
 
 const DONE_WORDS = ["done", "ready", "complete", "completed", "shipped", "delivered", "picked up", "fulfilled"];
 const CANCEL_WORDS = ["canceled", "cancelled", "refunded", "void", "voided"];
+const DONATION_WORDS = ["donated", "donation", "donation received"];
 
 function kindOf(status) {
     const s = String(status || "").trim().toLowerCase();
+    if (DONATION_WORDS.indexOf(s) !== -1) return { kind: "donation" };
     if (s === "" || s === "new" || s === "pending") return { kind: "step", stage: 0 };
     if (s === "in progress" || s === "printing" || s === "making") return { kind: "step", stage: 1 };
     if (DONE_WORDS.indexOf(s) !== -1) return { kind: "step", stage: 2 };
@@ -169,6 +171,7 @@ function kindOf(status) {
 
 function titleFor(status, k) {
     const s = String(status || "").trim();
+    if (k.kind === "donation") return "Thank you!";
     if (k.kind === "step") {
         if (k.stage === 0) return "Order received";
         if (k.stage === 1) return "Being made";
@@ -179,6 +182,7 @@ function titleFor(status, k) {
 
 function subFor(k, name, status) {
     const hi = name ? name + ", " : "";
+    if (k.kind === "donation") return hi + "thank you for supporting our Giveback program. There is nothing to make or ship, your donation is already on its way to Parkinson's research.";
     if (k.kind === "cancel") return hi + "this order was canceled. If that is a surprise, please contact us.";
     if (k.kind === "custom") return hi + "your order is currently marked \"" + String(status).trim() + "\". Contact us if you have any questions.";
     if (k.stage === 0) return hi + "thank you. Your order is in the queue.";
