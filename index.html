@@ -114,6 +114,274 @@ nav.top {
 }
 .giveback-banner .gb-arrow { font-weight: 800; }
 
+/* GIVEBACK HOMEPAGE SECTION */
+.giveback-section {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px 60px;
+}
+.giveback-card {
+    background: var(--face);
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 6px 6px 0 rgba(43,32,18,0.2);
+    padding: 40px 36px;
+    position: relative;
+}
+.giveback-card .tag {
+    display: inline-block;
+    background: var(--epic);
+    color: var(--face);
+    font-weight: 800;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    margin-bottom: 16px;
+}
+.giveback-card h2 {
+    font-family: 'Anton', sans-serif;
+    font-weight: 400;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin: 0 0 14px;
+}
+.giveback-card p.gb-copy {
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    max-width: 68ch;
+    margin: 0 0 28px;
+}
+.gb-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+}
+.gb-stat {
+    background: var(--kraft);
+    border: 2.5px solid var(--ink);
+    border-radius: 12px;
+    padding: 18px 14px;
+    text-align: center;
+}
+.gb-stat .gb-num {
+    display: block;
+    font-family: 'Anton', sans-serif;
+    font-weight: 400;
+    font-size: 1.8rem;
+    color: var(--ink);
+    line-height: 1.1;
+}
+.gb-stat .gb-label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    margin-top: 6px;
+    line-height: 1.3;
+}
+.gb-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.gb-actions .btn { padding: 13px 26px; }
+.gb-live-link { font-size: 0.85rem; font-weight: 700; text-decoration: underline; color: var(--ink); }
+.gb-dismiss {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--kraft);
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Inter', sans-serif;
+}
+.gb-dismiss:hover { background: var(--ink); color: var(--face); }
+@media (max-width: 640px) {
+    .giveback-card { padding: 30px 22px; }
+    .gb-stats { grid-template-columns: 1fr; }
+}
+
+/* GIVEBACK CELEBRATION (thermometer) */
+#gb-celebrate-overlay {
+    background: rgba(0,0,0,0);
+    transition: background 0.5s ease;
+}
+#gb-celebrate-overlay.gb-dark {
+    background: rgba(15,10,6,0.85);
+}
+.gb-celebrate-card {
+    max-width: 420px;
+    text-align: center;
+    padding: 34px 28px 30px;
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+#gb-celebrate-overlay.gb-card-in .gb-celebrate-card {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+.gb-celebrate-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: var(--epic);
+    color: var(--face);
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid var(--ink);
+}
+.gb-celebrate-title {
+    font-family: 'Anton', sans-serif;
+    font-weight: 400;
+    font-size: 1.7rem;
+    text-transform: uppercase;
+    margin: 0 0 8px;
+}
+.gb-celebrate-sub {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    margin: 0 0 22px;
+    line-height: 1.5;
+}
+.gb-celebrate-sub strong { color: var(--ink); }
+
+.thermo-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0 auto 16px;
+}
+.thermo-tube {
+    width: 34px;
+    height: 170px;
+    background: var(--kraft);
+    border: 3px solid var(--ink);
+    border-radius: 17px 17px 4px 4px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    box-shadow: inset 2px 0 0 rgba(43,32,18,0.08);
+}
+.thermo-fill {
+    width: 100%;
+    height: 0%;
+    position: relative;
+    background: linear-gradient(180deg, var(--rare), var(--epic));
+    transition: height 1.9s cubic-bezier(.3,1.65,.45,1);
+}
+.thermo-wave {
+    position: absolute;
+    left: 50%;
+    top: -22px;
+    width: 64px;
+    height: 64px;
+    margin-left: -32px;
+    border-radius: 44%;
+    background: var(--rare);
+    opacity: 0.85;
+    animation: thermoSpin 4.5s linear infinite;
+}
+.thermo-wave.w2 {
+    background: var(--epic);
+    opacity: 0.65;
+    width: 70px;
+    height: 70px;
+    margin-left: -35px;
+    top: -20px;
+    animation-duration: 6.5s;
+    animation-direction: reverse;
+}
+@keyframes thermoSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+.thermo-row {
+    position: relative;
+    display: inline-block;
+}
+.thermo-ticks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.thermo-tick {
+    position: absolute;
+    left: -5px;
+    right: -5px;
+    height: 2px;
+    background: rgba(43,32,18,0.4);
+}
+.thermo-labels {
+    position: absolute;
+    left: 100%;
+    top: 0;
+    bottom: 0;
+    margin-left: 10px;
+    width: 40px;
+}
+.thermo-tick-label {
+    position: absolute;
+    left: 0;
+    transform: translateY(50%);
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    white-space: nowrap;
+}
+.thermo-bulb {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: var(--epic);
+    border: 3px solid var(--ink);
+    margin-top: -8px;
+    position: relative;
+    overflow: hidden;
+}
+.thermo-bulb::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    width: 90px;
+    height: 90px;
+    margin-left: -45px;
+    margin-top: -45px;
+    border-radius: 44%;
+    background: var(--rare);
+    opacity: 0.5;
+    animation: thermoSpin 5s linear infinite;
+}
+.gb-count-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+.gb-count-now {
+    font-family: 'Anton', sans-serif;
+    font-weight: 400;
+    font-size: 2rem;
+    color: var(--ink);
+}
+.gb-count-of { font-size: 0.82rem; color: var(--ink-soft); }
+
 /* CART BUTTON */
 #cart-btn {
     position: fixed;
@@ -966,6 +1234,24 @@ window.onRecaptchaLoad = function() { if (window.ensureCaptcha) window.ensureCap
     </div>
 </div>
 
+<section class="giveback-section" id="giveback-section" hidden>
+    <div class="giveback-card">
+        <button type="button" class="gb-dismiss" id="gb-dismiss-btn" aria-label="Don't show this again">&times;</button>
+        <span class="tag">Why We Give Back</span>
+        <h2>This isn't just a keychain business.</h2>
+        <p class="gb-copy">Parkinson's disease slowly takes away a person's control over their own movement, and right now, there's no cure. Over 1.1 million Americans are living with it, and nearly 90,000 more are diagnosed every year, making it the second most common neurodegenerative disease in the country, after Alzheimer's. That's why every single order here helps fund research through the Parkinson's Foundation Gulf Coast Chapter.</p>
+        <div class="gb-stats">
+            <div class="gb-stat"><span class="gb-num">1.1M+</span><span class="gb-label">Americans living with Parkinson's</span></div>
+            <div class="gb-stat"><span class="gb-num">90K+</span><span class="gb-label">new diagnoses every year</span></div>
+            <div class="gb-stat"><span class="gb-num">50%</span><span class="gb-label">of every order donated, plus 100% of every direct gift</span></div>
+        </div>
+        <div class="gb-actions">
+            <a class="btn btn-primary" href="giveback">See our Giveback program &rarr;</a>
+            <a class="gb-live-link" href="giveback">Track how much we've raised so far</a>
+        </div>
+    </div>
+</section>
+
 <section class="promo" id="promo-section">
     <div class="promo-card">
         <h2>Have a promo code?</h2>
@@ -1015,6 +1301,37 @@ window.onRecaptchaLoad = function() { if (window.ensureCaptcha) window.ensureCap
         <div class="gf-notice-actions">
             <button type="button" class="btn-light" id="rc-notice-close-btn">Got it</button>
         </div>
+    </div>
+</div>
+
+<!-- Giveback celebration: shown right after an order that contributes to the Giveback total -->
+<div class="overlay" id="gb-celebrate-overlay">
+    <div class="modal-card gb-celebrate-card">
+        <button type="button" class="modal-close" id="gb-celebrate-close" aria-label="Close">&times;</button>
+        <div class="gb-celebrate-icon" aria-hidden="true">&#9825;</div>
+        <h2 class="gb-celebrate-title">Thank you!</h2>
+        <p class="gb-celebrate-sub">Your order just added <strong id="gb-celebrate-amount">$0</strong> toward Parkinson's research.</p>
+
+        <div class="thermo-wrap">
+            <div class="thermo-row">
+                <div class="thermo-tube">
+                    <div class="thermo-fill" id="gb-thermo-fill">
+                        <div class="thermo-wave w1"></div>
+                        <div class="thermo-wave w2"></div>
+                    </div>
+                    <div class="thermo-ticks" id="gb-thermo-ticks"></div>
+                </div>
+                <div class="thermo-labels" id="gb-thermo-labels"></div>
+            </div>
+            <div class="thermo-bulb"></div>
+        </div>
+
+        <div class="gb-count-row">
+            <span class="gb-count-now" id="gb-count-now">$0</span>
+            <span class="gb-count-of">raised toward our <span id="gb-goal-label">$500</span> goal</span>
+        </div>
+
+        <a class="btn btn-primary" href="giveback" style="margin-top:20px;">See the full Giveback program &rarr;</a>
     </div>
 </div>
 
@@ -1205,6 +1522,99 @@ function showBanned() {
 }
 
 const ORDERS_API_URL = "https://script.google.com/macros/s/AKfycbzUTZEWEcpC5H0OsxmgsFrvwiczPLon1vMxHEjLmX22chmafWYgS_99IJeVXFTUfib3/exec";
+
+// ---- Giveback celebration (thermometer) ----
+const GIVEBACK_API_URL = 'https://script.google.com/macros/s/AKfycbz9MmbHVaYIG-dHbNk9Qoaadvgm45bEvdjXIKNI5cKBH2A_ELJ9qcNLRU7qawSa96Ot/exec';
+const GIVEBACK_GOAL = 500;
+let givebackKnownTotal = null; // best-effort cache from a page-load fetch, used only if the live fetch at order time fails
+
+// Milestone lines on the thermometer, as fractions of the goal (so they stay
+// correct even if GIVEBACK_GOAL ever changes): 10%, 20%, 40%, 60%, 80%, 100%.
+(function renderThermoMilestones() {
+  const ticksEl = document.getElementById('gb-thermo-ticks');
+  const labelsEl = document.getElementById('gb-thermo-labels');
+  if (!ticksEl || !labelsEl) return;
+  [0.1, 0.2, 0.4, 0.6, 0.8, 1.0].forEach(frac => {
+    const pct = frac * 100;
+
+    const tick = document.createElement('div');
+    tick.className = 'thermo-tick';
+    tick.style.bottom = pct + '%';
+    ticksEl.appendChild(tick);
+
+    const label = document.createElement('div');
+    label.className = 'thermo-tick-label';
+    label.style.bottom = pct + '%';
+    label.textContent = '$' + Math.round(frac * GIVEBACK_GOAL);
+    labelsEl.appendChild(label);
+  });
+})();
+
+function fetchGivebackTotal() {
+  return fetch(GIVEBACK_API_URL)
+    .then(res => res.json())
+    .then(data => { givebackKnownTotal = Number(data.raised) || 0; return givebackKnownTotal; })
+    .catch(() => null);
+}
+fetchGivebackTotal();
+
+function animateCount(el, from, to, ms) {
+  const start = performance.now();
+  function step(now) {
+    const t = Math.min(1, (now - start) / ms);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = money(Math.round((from + (to - from) * eased) * 100) / 100);
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function celebrateGiveback(contribution) {
+  if (!contribution || contribution <= 0) return;
+
+  const overlay = document.getElementById('gb-celebrate-overlay');
+  const fill = document.getElementById('gb-thermo-fill');
+  const amountEl = document.getElementById('gb-celebrate-amount');
+  const countEl = document.getElementById('gb-count-now');
+
+  amountEl.textContent = money(contribution);
+  document.getElementById('gb-goal-label').textContent = '$' + GIVEBACK_GOAL;
+
+  fetchGivebackTotal().then(fresh => {
+    const before = (fresh !== null ? fresh : (givebackKnownTotal !== null ? givebackKnownTotal : 0));
+    const after = before + contribution;
+    const beforePct = Math.max(0, Math.min(100, (before / GIVEBACK_GOAL) * 100));
+    const afterPct = Math.max(0, Math.min(100, (after / GIVEBACK_GOAL) * 100));
+
+    overlay.classList.remove('gb-dark', 'gb-card-in');
+    overlay.classList.add('open');
+    fill.style.transition = 'none';
+    fill.style.height = beforePct + '%';
+    countEl.textContent = money(before);
+
+    // Stage 1: screen fades to dark. Stage 2 (after a beat): the thank-you
+    // card and thermometer appear and the fill starts climbing.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      overlay.classList.add('gb-dark');
+    }));
+    setTimeout(() => {
+      overlay.classList.add('gb-card-in');
+      fill.style.transition = '';
+      fill.style.height = afterPct + '%';
+      animateCount(countEl, before, after, 1400);
+    }, 400);
+
+    givebackKnownTotal = after; // so a second order in the same visit starts from here
+  });
+}
+
+function closeGbCelebrate() {
+  document.getElementById('gb-celebrate-overlay').classList.remove('open', 'gb-dark', 'gb-card-in');
+}
+document.getElementById('gb-celebrate-close').addEventListener('click', closeGbCelebrate);
+document.getElementById('gb-celebrate-overlay').addEventListener('click', e => {
+  if (e.target.id === 'gb-celebrate-overlay') closeGbCelebrate();
+});
 
 function colorChart() {
   return `
@@ -2099,6 +2509,7 @@ checkoutForm.addEventListener('submit', e => {
   const usedPromo = promo;
   const usedDiscount = promoDiscount();
   const usedGift = giftCard;
+  const contributionAmount = givebackEstimate();
 
   ipReady.then(() => { orderPayload.ip = visitorIp; return fetch(ORDERS_API_URL, {
     method: 'POST',
@@ -2140,6 +2551,7 @@ checkoutForm.addEventListener('submit', e => {
       cartOverlay.classList.remove('open');
       summaryPanel.style.display = 'block';
       summaryPanel.scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => celebrateGiveback(contributionAmount), 500);
 
       // Only clear the cart once the order is actually confirmed sent,
       // not just because the checkout form was submitted.
@@ -2233,6 +2645,20 @@ if (/[?&]cart=open\b/.test(location.search) || location.hash === '#cart') { open
   document.getElementById('rc-notice-close').addEventListener('click', dismiss);
   document.getElementById('rc-notice-close-btn').addEventListener('click', dismiss);
   overlay.addEventListener('click', function(e) { if (e.target === overlay) dismiss(); });
+})();
+
+// ---- Giveback homepage section (dismissible) ----
+(function() {
+  const section = document.getElementById('giveback-section');
+  if (!section) return;
+  if (getCookie('gb_homepage_dismissed') === '1') return; // stays hidden
+
+  section.hidden = false;
+
+  document.getElementById('gb-dismiss-btn').addEventListener('click', function() {
+    setCookie('gb_homepage_dismissed', '1', 30);
+    section.hidden = true;
+  });
 })();
 
 // ---- Easter eggs (shh) ----
