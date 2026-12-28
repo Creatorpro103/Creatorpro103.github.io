@@ -832,6 +832,23 @@ section.promo { padding: 10px 24px 0; text-align: center; }
 .cart-discount-row[hidden] { display: none; }
 .gift-balance-note { font-size: 0.8rem; color: var(--ink-soft); margin-top: 6px; text-align: right; }
 
+.cart-giveback-note {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 12px;
+    background: var(--epic);
+    color: var(--face);
+    font-weight: 700;
+    font-size: 0.85rem;
+    line-height: 1.3;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 2.5px solid var(--ink);
+}
+.cart-giveback-note[hidden] { display: none; }
+.cart-giveback-icon { font-size: 1.05rem; flex-shrink: 0; }
+
 .error-msg {
     display: none;
     background: #F8E3E1;
@@ -1038,6 +1055,10 @@ window.onRecaptchaLoad = function() { if (window.ensureCaptcha) window.ensureCap
         <div class="cart-discount-row" id="cart-discount-row" hidden><span id="cart-discount-label"></span><span id="cart-discount-amt"></span></div>
         <div class="cart-discount-row" id="cart-gift-row" hidden><span id="cart-gift-label"></span><span id="cart-gift-amt"></span></div>
         <div class="cart-total-row"><span id="cart-total-label">Total</span><span id="cart-total">$0</span></div>
+        <div class="cart-giveback-note" id="cart-giveback-note" hidden>
+            <span class="cart-giveback-icon" aria-hidden="true">&#9825;</span>
+            <span id="cart-giveback-text"></span>
+        </div>
 
         <form id="checkout-form" style="margin-top:22px;">
             <div class="field">
@@ -1718,6 +1739,17 @@ function applyPromoFromForm(where) {
 // The script checks it again and takes the money off when the order is placed.
 let giftCard = null; // { code (16 digits), last4, balance }
 
+function givebackEstimate() {
+  let keychainTotal = 0, donateTotal = 0;
+  cart.forEach(item => {
+    if (item.price === null) return; // TBD items: not counted until priced
+    const isDonate = (item.typeLabel || '').trim().toLowerCase() === 'donate';
+    if (isDonate) donateTotal += item.price;
+    else keychainTotal += item.price;
+  });
+  return Math.round((keychainTotal * 0.5 + donateTotal) * 100) / 100;
+}
+
 function cartTotals() {
   let total = 0, hasTbd = false;
   cart.forEach(item => { if (item.price === null) hasTbd = true; else total += item.price; });
@@ -1797,6 +1829,7 @@ function renderCart() {
     document.getElementById('cart-total-label').textContent = 'Total';
     document.getElementById('cart-discount-row').hidden = true;
     document.getElementById('cart-gift-row').hidden = true;
+    document.getElementById('cart-giveback-note').hidden = true;
     document.getElementById('place-order-btn').disabled = true;
     if (payFirst) payFirst.required = true;
     return;
@@ -1837,6 +1870,15 @@ function renderCart() {
   const adjusted = t.discount > 0 || t.giftUse > 0;
   document.getElementById('cart-total-label').textContent = adjusted ? 'Total due' : 'Total';
   cartTotalEl.textContent = (adjusted ? money(t.due) : '$' + t.total) + (t.hasTbd ? ' + TBD' : '');
+
+  const giveback = givebackEstimate();
+  const givebackNote = document.getElementById('cart-giveback-note');
+  if (giveback > 0) {
+    document.getElementById('cart-giveback-text').textContent = 'About ' + money(giveback) + ' of this order goes to Parkinson\'s research.';
+    givebackNote.hidden = false;
+  } else {
+    givebackNote.hidden = true;
+  }
   // A gift card that covers everything means no payment method is needed.
   if (payFirst) payFirst.required = !t.covered;
   if (promo) setPromoMsg(promoStatusText(), 'ok');
