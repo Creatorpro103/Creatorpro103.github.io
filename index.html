@@ -389,6 +389,41 @@ section.set {
 .amount-chip:hover { background: var(--kraft); }
 .amount-chip.selected { background: var(--epic); color: var(--face); }
 
+.amount-input-wrap { position: relative; }
+.amount-input-sign {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--ink);
+    pointer-events: none;
+}
+.amount-input {
+    width: 100%;
+    padding: 13px 14px 13px 32px;
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    background: var(--face);
+    color: var(--ink);
+    box-shadow: 3px 3px 0 rgba(43,32,18,0.22);
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.amount-input::placeholder { color: var(--ink-soft); font-weight: 500; }
+.amount-input:focus {
+    outline: none;
+    border-color: var(--epic);
+    box-shadow: 3px 3px 0 rgba(43,32,18,0.22), 0 0 0 3px rgba(139,95,191,0.25);
+    transform: translate(-1px, -1px);
+}
+.amount-input::-webkit-outer-spin-button,
+.amount-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.amount-input[type="number"] { -moz-appearance: textfield; }
+
 /* ELF BOX (its own section now, not mixed into the shop grid) */
 .elf-section { max-width: 480px; margin: 0 auto 20px; padding: 0 24px; }
 
@@ -1394,7 +1429,10 @@ const TYPES = [
           <button type="button" class="amount-chip" data-amount="25">$25</button>
           <button type="button" class="amount-chip" data-amount="50">$50</button>
         </div>
-        <input type="number" id="dt-amount" min="1" step="1" inputmode="decimal" placeholder="Custom amount" required>
+        <div class="amount-input-wrap">
+          <span class="amount-input-sign">$</span>
+          <input type="number" id="dt-amount" class="amount-input" min="1" step="1" inputmode="decimal" placeholder="Custom amount" required>
+        </div>
       </div>
       <p class="hint" style="display:block; margin-top:-6px;">100% of this goes straight to the Giveback program, on top of the 50% from keychain sales.</p>
     `
