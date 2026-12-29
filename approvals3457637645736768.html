@@ -482,8 +482,6 @@ header.top h1 { font-size: 1.6rem; text-transform: uppercase; }
 
     <div class="warning" id="manager-banner" style="display:none; background:#EFE3FF; border-color:var(--epic);"></div>
 
-    <div class="warning">Account passwords live in this page's own code, not on the server. Anyone who can view this file's source can read them. Keep this link private, this is a temporary setup.</div>
-
     <div class="filter-row" id="view-row" style="display:none;">
         <button class="view-btn active" data-view="reviews">Reviews</button>
         <button class="view-btn" data-view="comments" id="comments-tab-btn">Comments</button>
@@ -676,33 +674,29 @@ function showToast(message, type) {
 }
 const TESTIMONIALS_URL = "https://script.google.com/macros/s/AKfycbxwg-noETLbdpQE0TXQZ-H-wvlkSZ-xDHt3h8gqyLywRopGxGZ-4kZgGVRS2Wx50GM0Tg/exec";
 
-// Separate, standalone Apps Script whose only job is logging activity.
-// Paste in its /exec URL once you've deployed LoggerCode.gs.
+// Separate, standalone Apps Script whose only job is logging activity
+// AND issuing login sessions (see LoggerCode.gs for why these live
+// together). Paste in its /exec URL once you've deployed LoggerCode.gs.
 const LOG_URL = "https://script.google.com/macros/s/AKfycbzcOIBYduy0x-BkwjUPE2tLrtwmE2OaobvquFNAbRuwrV9Iy3A4dEtj9g7ZcTpk6c9kmQ/exec";
 
-// ---- Temporary client-side accounts ----
-// These checks happen entirely in the browser. Anyone who views this
-// page's source can read every password and role restriction below
-// directly, so this only stops casual/accidental access, not someone
-// who actually looks. Meant to be replaced with real protection later.
+// ---- Accounts ----
+// No passwords live here anymore. Logging in sends whatever was typed
+// to LOG_URL, which checks it against a password HASH stored in that
+// project's own Script Properties (never in this file, never in the
+// public repo) and, on success, returns a signed session token. Every
+// admin action below sends that token along, and both backend scripts
+// verify it before doing anything - so simply knowing this page's
+// source, or the two script URLs, is no longer enough to act as either
+// account.
 const ACCOUNTS = [
-  {
-    id: "owner",
-    label: "Owner",
-    password: "Archie is the best dog and that is true",
-    role: "owner" // full access: approve, reply, pin, delete
-  },
-  {
-    id: "manager",
-    label: "Testimonials Manager",
-    password: "93560",
-    role: "manager" // can only approve / set pending
-  }
+  { id: "owner", label: "Owner" },
+  { id: "manager", label: "Testimonials Manager" }
 ];
 
 let selectedAccountId = ACCOUNTS[0].id;
 let currentRole = null;
 let currentActorLabel = null;
+let sessionToken = null;
 let approvalsUsedToday = 0;
 
 const lockScreen = document.getElementById("lock-screen");
@@ -746,74 +740,50 @@ document.querySelectorAll("#settings-card .settings-row span, #settings-card .fi
   el.appendChild(icon);
 });
 
-function isWithinLoginWindow_(settings) {
-  if (!settings.loginWindowEnabled) return true;
-  const hour = new Date().getHours();
-  const start = settings.loginStartHour;
-  const end = settings.loginEndHour;
-  if (start <= end) return hour >= start && hour <= end;
-  return hour >= start || hour <= end; // overnight window, e.g. 22 to 6
-}
-
+// Logs in via LOG_URL, which owns both accounts' password hashes and
+// issues the signed session token every other request needs. Neither
+// account's password, nor any secret, ever lives in this file.
 function unlock() {
   const account = ACCOUNTS.find(a => a.id === selectedAccountId);
-  if (!account || lockInput.value !== account.password) {
-    lockError.textContent = "Wrong password.";
-    lockError.style.display = "block";
-    return;
-  }
+  if (!account) return;
 
-  if (account.role === "manager") {
-    document.getElementById("unlock-btn").disabled = true;
-    fetch(LOG_URL + "?action=get_settings")
-      .then(res => res.json())
-      .then(data => {
-        document.getElementById("unlock-btn").disabled = false;
-        const settings = data.success ? data.settings : managerPermissions;
+  document.getElementById("unlock-btn").disabled = true;
+  fetch(LOG_URL, {
+    method: "POST",
+    body: JSON.stringify({ action: "login", accountId: account.id, password: lockInput.value })
+  })
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById("unlock-btn").disabled = false;
 
-        if (settings.paused) {
-          lockError.textContent = settings.pauseMessage || "This account is paused right now.";
-          lockError.style.display = "block";
-          return;
-        }
-
-        if (!isWithinLoginWindow_(settings)) {
-          const pad = n => n.toString().padStart(2, "0");
-          lockError.textContent = `Login is only allowed between ${pad(settings.loginStartHour)}:00 and ${pad(settings.loginEndHour)}:00 (your device's local time).`;
-          lockError.style.display = "block";
-          return;
-        }
-
-        managerPermissions = settings;
-        completeUnlock_(account);
-        if (settings.welcomeMessage) {
-          showToast(settings.welcomeMessage, "info");
-        }
-
-        if (settings.maxApprovalsPerDay > 0) {
-          fetch(LOG_URL + "?action=get_approval_count&actor=" + encodeURIComponent(currentActorLabel))
-            .then(res => res.json())
-            .then(countData => {
-              approvalsUsedToday = countData.success ? countData.count : 0;
-            })
-            .catch(() => { approvalsUsedToday = 0; });
-        }
-      })
-      .catch(() => {
-        document.getElementById("unlock-btn").disabled = false;
-        lockError.textContent = "Couldn't check account status. Try again.";
+      if (!data.success) {
+        lockError.textContent = data.error || "Wrong password.";
         lockError.style.display = "block";
-      });
-  } else {
-    completeUnlock_(account);
-  }
+        return;
+      }
+
+      sessionToken = data.token;
+      currentRole = data.role;
+      currentActorLabel = data.actorLabel;
+      if (data.settings) {
+        managerPermissions = Object.assign({}, managerPermissions, data.settings);
+      }
+      approvalsUsedToday = data.approvalsUsedToday || 0;
+
+      completeUnlock_(account);
+      if (data.welcomeMessage) {
+        showToast(data.welcomeMessage, "info");
+      }
+    })
+    .catch(() => {
+      document.getElementById("unlock-btn").disabled = false;
+      lockError.textContent = "Couldn't reach the login script. Try again.";
+      lockError.style.display = "block";
+    });
 }
 
 function completeUnlock_(account) {
-  currentRole = account.role;
-  currentActorLabel = account.role === "manager"
-    ? (managerPermissions.managerDisplayName || account.label)
-    : account.label;
+  currentRole = account.role || currentRole;
   lockError.style.display = "none";
   lockScreen.style.display = "none";
   dashboard.style.display = "block";
@@ -892,6 +862,7 @@ function relock_() {
   lockScreen.style.display = "flex";
   lockInput.value = "";
   currentRole = null;
+  sessionToken = null;
   approvalsUsedToday = 0;
 }
 
@@ -915,16 +886,29 @@ document.querySelectorAll(".view-btn").forEach(btn => {
   });
 });
 
+// If a server call ever comes back saying the session is bad (expired,
+// or the token got tampered with), drop back to the lock screen instead
+// of leaving a half-authenticated page sitting open.
+function handleSessionError_(res) {
+  if (res && res.success === false && /invalid or expired session/i.test(res.error || "")) {
+    showToast("Your session expired. Please log in again.", "error");
+    relock_();
+    return true;
+  }
+  return false;
+}
+
 function loadSettingsPanel() {
   const status = document.getElementById("settings-status");
   status.textContent = "Loading...";
 
-  const managerSettingsPromise = fetch(LOG_URL + "?action=get_settings").then(res => res.json());
+  const managerSettingsPromise = fetch(LOG_URL + "?action=get_settings&token=" + encodeURIComponent(sessionToken)).then(res => res.json());
   const publicSettingsPromise = fetch(TESTIMONIALS_URL + "?action=get_public_settings").then(res => res.json());
 
   Promise.all([managerSettingsPromise, publicSettingsPromise])
     .then(([data, publicData]) => {
       if (!data.success) {
+        if (handleSessionError_(data)) return;
         status.textContent = "Error: " + data.error;
         return;
       }
@@ -973,6 +957,7 @@ document.getElementById("save-settings-btn").addEventListener("click", () => {
   }
 
   const payload = {
+    token: sessionToken,
     requestType: "update_settings",
     paused: document.getElementById("setting-paused").checked,
     pauseMessage: document.getElementById("setting-pauseMessage").value,
@@ -996,6 +981,7 @@ document.getElementById("save-settings-btn").addEventListener("click", () => {
   };
 
   const publicPayload = {
+    token: sessionToken,
     action: "update_public_settings",
     commentsPaused: document.getElementById("setting-commentsPaused").checked,
     commentsPausedMessage: document.getElementById("setting-commentsPausedMessage").value
@@ -1006,6 +992,7 @@ document.getElementById("save-settings-btn").addEventListener("click", () => {
 
   Promise.all([managerSave, publicSave])
     .then(([data, publicData]) => {
+      if (handleSessionError_(data) || handleSessionError_(publicData)) return;
       if (data.success && publicData.success) {
         showToast("Settings saved.", "success");
       } else {
@@ -1028,10 +1015,11 @@ function loadLogs() {
 
   logStatus.textContent = "Loading...";
 
-  fetch(LOG_URL)
+  fetch(LOG_URL + "?token=" + encodeURIComponent(sessionToken))
     .then(res => res.json())
     .then(data => {
       if (!data.success) {
+        if (handleSessionError_(data)) return;
         logStatus.textContent = "Error: " + data.error;
         return;
       }
@@ -1062,10 +1050,11 @@ function loadCommentsPanel() {
   const groupsEl = document.getElementById("comments-groups");
   status.textContent = "Loading...";
 
-  fetch(TESTIMONIALS_URL + "?action=admin_list_comments")
+  fetch(TESTIMONIALS_URL + "?action=admin_list_comments&token=" + encodeURIComponent(sessionToken))
     .then(res => res.json())
     .then(commentsData => {
       if (!commentsData.success) {
+        if (handleSessionError_(commentsData)) return;
         status.textContent = "Error: " + commentsData.error;
         return;
       }
@@ -1121,10 +1110,11 @@ function loadCommentsPanel() {
           if (!confirm("Delete this comment permanently?")) return;
           fetch(TESTIMONIALS_URL, {
             method: "POST",
-            body: JSON.stringify({ action: "admin_delete_comment", commentId: btn.dataset.commentId })
+            body: JSON.stringify({ token: sessionToken, action: "admin_delete_comment", commentId: btn.dataset.commentId })
           })
             .then(res => res.json())
             .then(res => {
+              if (handleSessionError_(res)) return;
               if (res.success) {
                 showToast("Comment deleted.", "success");
                 logAction("Deleted comment", btn.dataset.commentId, "");
@@ -1235,6 +1225,7 @@ function render() {
         }
         const newApproved = !review.approved;
         apiCall({ action: "admin_approve", id, approved: newApproved }).then(res => {
+          if (handleSessionError_(res)) return;
           if (res.success) {
             review.approved = newApproved;
             if (currentRole === "manager") approvalsUsedToday++;
@@ -1252,6 +1243,7 @@ function render() {
       pinBtn.addEventListener("click", () => {
         const newPinned = !review.pinned;
         apiCall({ action: "admin_pin", id, pinned: newPinned }).then(res => {
+          if (handleSessionError_(res)) return;
           if (res.success) {
             review.pinned = newPinned;
             render();
@@ -1268,6 +1260,7 @@ function render() {
       saveReplyBtn.addEventListener("click", () => {
         const reply = row.querySelector(".reply-input").value;
         apiCall({ action: "admin_reply", id, reply }).then(res => {
+          if (handleSessionError_(res)) return;
           if (res.success) {
             review.reply = reply;
             showToast("Reply saved.", "success");
@@ -1294,6 +1287,7 @@ function render() {
         }
 
         apiCall({ action: "admin_delete", id }).then(res => {
+          if (handleSessionError_(res)) return;
           if (res.success) {
             allReviews = allReviews.filter(r => r.id !== id);
             render();
@@ -1308,7 +1302,7 @@ function render() {
 }
 
 function apiCall(payload) {
-  return fetch(TESTIMONIALS_URL, { method: "POST", body: JSON.stringify(payload) })
+  return fetch(TESTIMONIALS_URL, { method: "POST", body: JSON.stringify(Object.assign({ token: sessionToken }, payload)) })
     .then(res => res.json())
     .catch(() => ({ success: false, error: "Network error." }));
 }
@@ -1317,7 +1311,7 @@ function logAction(action, reviewId, details) {
   if (!LOG_URL || LOG_URL.indexOf("PASTE_YOUR") === 0) return; // not configured yet
   fetch(LOG_URL, {
     method: "POST",
-    body: JSON.stringify({ actor: currentActorLabel, action, reviewId, details: details || "" })
+    body: JSON.stringify({ token: sessionToken, actor: currentActorLabel, action, reviewId, details: details || "" })
   })
     .then(res => res.json())
     .then(res => {
@@ -1334,7 +1328,7 @@ function load() {
   statusEl.textContent = "Loading...";
   statusEl.classList.remove("error");
 
-  fetch(TESTIMONIALS_URL + "?action=admin_list")
+  fetch(TESTIMONIALS_URL + "?action=admin_list&token=" + encodeURIComponent(sessionToken))
     .then(res => res.json())
     .then(data => {
       if (data.success) {
@@ -1343,6 +1337,7 @@ function load() {
           allReviews.filter(r => !r.approved).length + " pending.";
         render();
       } else {
+        if (handleSessionError_(data)) return;
         statusEl.textContent = "Error: " + data.error;
         statusEl.classList.add("error");
       }
@@ -1418,10 +1413,11 @@ function loadUpdateLog() {
           if (!confirm("Delete this update log entry?")) return;
           fetch(TESTIMONIALS_URL, {
             method: "POST",
-            body: JSON.stringify({ action: "admin_delete_update", id: btn.dataset.updateId })
+            body: JSON.stringify({ token: sessionToken, action: "admin_delete_update", id: btn.dataset.updateId })
           })
             .then(res => res.json())
             .then(res => {
+              if (handleSessionError_(res)) return;
               if (res.success) {
                 showToast("Update deleted.", "success");
                 loadUpdateLog();
@@ -1460,8 +1456,8 @@ document.getElementById("ul-post-btn").addEventListener("click", () => {
 
   const isEditing = !!editingUpdateId;
   const payload = isEditing
-    ? { action: "admin_edit_update", id: editingUpdateId, title, description, date }
-    : { action: "admin_add_update", title, description, date };
+    ? { token: sessionToken, action: "admin_edit_update", id: editingUpdateId, title, description, date }
+    : { token: sessionToken, action: "admin_add_update", title, description, date };
 
   fetch(TESTIMONIALS_URL, {
     method: "POST",
@@ -1469,6 +1465,7 @@ document.getElementById("ul-post-btn").addEventListener("click", () => {
   })
     .then(res => res.json())
     .then(res => {
+      if (handleSessionError_(res)) return;
       if (res.success) {
         showToast(isEditing ? "Update saved." : "Update posted.", "success");
         resetUpdateForm_();
