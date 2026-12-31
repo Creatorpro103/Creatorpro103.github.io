@@ -1238,14 +1238,19 @@ window.onRecaptchaLoad = function() { if (window.ensureCaptcha) window.ensureCap
 
   function render() {
     const now = new Date();
-    const target = nextNewYear(now);
-    const diffMs = target - now;
 
-    if (diffMs <= 0) {
+    // Just rolled into a new year? Celebrate for a bit before starting the next countdown.
+    const msSinceMidnight = now - new Date(now.getFullYear(), 0, 1, 0, 0, 0);
+    if (now.getMonth() === 0 && now.getDate() === 1 && msSinceMidnight >= 0 && msSinceMidnight < 15000) {
       labelEl.textContent = "Happy New Year!";
       timeEl.textContent = "";
       return;
     }
+
+    labelEl.textContent = "Counting down to the new year:";
+
+    const target = nextNewYear(now);
+    const diffMs = target - now;
 
     const totalSeconds = Math.floor(diffMs / 1000);
     const days = Math.floor(totalSeconds / 86400);
