@@ -114,6 +114,46 @@ nav.top {
 }
 .giveback-banner .gb-arrow { font-weight: 800; }
 
+/* NEW YEAR'S COUNTDOWN BANNER */
+.nye-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    text-align: center;
+    background: var(--ink);
+    color: var(--face);
+    font-weight: 700;
+    font-size: 0.92rem;
+    padding: 11px 20px;
+    border-bottom: 3px solid var(--gold);
+}
+.nye-banner .nye-label { flex-shrink: 0; }
+.nye-banner .nye-time {
+    display: flex;
+    gap: 6px;
+    font-family: 'Anton', sans-serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+}
+.nye-banner .nye-unit {
+    background: var(--gold);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 3px 8px;
+    min-width: 2.4em;
+    text-align: center;
+}
+.nye-banner .nye-unit-label {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.68rem;
+    opacity: 0.8;
+    margin-left: 2px;
+    align-self: center;
+}
+
 /* GIVEBACK HOMEPAGE SECTION */
 .giveback-section {
     max-width: 1120px;
@@ -1177,6 +1217,53 @@ window.onRecaptchaLoad = function() { if (window.ensureCaptcha) window.ensureCap
 <script src="https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoad&render=explicit" async defer></script>
 </head>
 <body>
+
+<div class="nye-banner" id="nye-banner">
+    <span class="nye-label" id="nye-label">Counting down to the new year:</span>
+    <span class="nye-time" id="nye-time"></span>
+</div>
+<script>
+(function () {
+  const labelEl = document.getElementById("nye-label");
+  const timeEl = document.getElementById("nye-time");
+  const bannerEl = document.getElementById("nye-banner");
+
+  function nextNewYear(now) {
+    const target = new Date(now.getFullYear(), 0, 1, 0, 0, 0);
+    if (target <= now) target.setFullYear(target.getFullYear() + 1);
+    return target;
+  }
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+
+  function render() {
+    const now = new Date();
+    const target = nextNewYear(now);
+    const diffMs = target - now;
+
+    if (diffMs <= 0) {
+      labelEl.textContent = "Happy New Year!";
+      timeEl.textContent = "";
+      return;
+    }
+
+    const totalSeconds = Math.floor(diffMs / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    timeEl.innerHTML =
+      '<span class="nye-unit">' + days + '</span><span class="nye-unit-label">d</span>' +
+      '<span class="nye-unit">' + pad(hours) + '</span><span class="nye-unit-label">h</span>' +
+      '<span class="nye-unit">' + pad(minutes) + '</span><span class="nye-unit-label">m</span>' +
+      '<span class="nye-unit">' + pad(seconds) + '</span><span class="nye-unit-label">s</span>';
+  }
+
+  render();
+  setInterval(render, 1000);
+})();
+</script>
 
 <a class="giveback-banner" href="giveback">
     <span class="gb-pill">Giveback</span>
