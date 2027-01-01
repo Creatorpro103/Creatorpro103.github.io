@@ -208,6 +208,7 @@ nav.top {
     display: flex;
     align-items: center;
     justify-content: center;
+    white-space: nowrap;
     font-family: 'Inter', sans-serif;
     font-weight: 600;
     font-size: 0.9rem;
@@ -221,6 +222,17 @@ nav.top {
     box-shadow: 0 2px 4px rgba(0,0,0,0.32), 0 4px 10px rgba(0,0,0,0.3);
 }
 .nye-dismiss-btn:active { transform: scale(0.96); }
+
+/* Mobile: narrower screens need smaller text, tighter buttons, and a message
+   that won't collide with the fireworks rising from the bottom. */
+@media (max-width: 480px) {
+    .nye-message { top: 6%; width: 94%; }
+    .nye-message h2 { font-size: 1.3rem; }
+    .nye-message p { font-size: 0.8rem; }
+    .nye-btn-row { bottom: 20px; gap: 8px; }
+    .nye-close-btn { width: 48px; height: 48px; border-radius: 14px; font-size: 1.2rem; }
+    .nye-dismiss-btn { height: 48px; padding: 0 16px; font-size: 0.78rem; }
+}
 
 /* GIVEBACK HOMEPAGE SECTION */
 .giveback-section {
@@ -1346,13 +1358,39 @@ window.onRecaptchaLoad = function() { if (window.ensureCaptcha) window.ensureCap
     octx.textBaseline = "middle";
     octx.fillStyle = "#fff";
 
-    const bigSize = Math.max(60, Math.min(160, fwCanvas.width * 0.16));
-    const smallSize = Math.max(20, Math.min(46, fwCanvas.width * 0.045));
+    // Shrinks the font until the text actually fits the screen, instead of a fixed
+    // size formula that turns to an illegible, cramped smear on narrow phones.
+    const maxTextWidth = fwCanvas.width * 0.9;
+    function fitSize(text, weight, maxPx, minPx) {
+      let px = maxPx;
+      while (px > minPx) {
+        octx.font = weight + " " + px + "px Arial, sans-serif";
+        if (octx.measureText(text).width <= maxTextWidth) break;
+        px -= 2;
+      }
+      return px;
+    }
 
+    const narrow = fwCanvas.width < 480;
+
+    const bigSize = fitSize("2027", "900", Math.max(60, Math.min(160, fwCanvas.width * 0.16)), 36);
     const lines = [
-      { text: "2027", font: "900 " + bigSize + "px Arial, sans-serif", y: fwCanvas.height * 0.4, step: 6, color: "#FFD700" },
-      { text: "HAPPY NEW YEAR", font: "700 " + smallSize + "px Arial, sans-serif", y: fwCanvas.height * 0.4 + bigSize * 0.85, step: 4, color: "#FFFFFF" }
+      { text: "2027", font: "900 " + bigSize + "px Arial, sans-serif", y: fwCanvas.height * 0.4, step: 6, color: "#FFD700" }
     ];
+
+    if (narrow) {
+      // "HAPPY NEW YEAR" as one line is too small to read at phone widths - stack it instead.
+      const subSize = Math.min(
+        fitSize("HAPPY", "700", 50, 20),
+        fitSize("NEW YEAR", "700", 50, 20)
+      );
+      const subY = fwCanvas.height * 0.4 + bigSize * 0.8;
+      lines.push({ text: "HAPPY", font: "700 " + subSize + "px Arial, sans-serif", y: subY, step: 3, color: "#FFFFFF" });
+      lines.push({ text: "NEW YEAR", font: "700 " + subSize + "px Arial, sans-serif", y: subY + subSize * 1.25, step: 3, color: "#FFFFFF" });
+    } else {
+      const smallSize = fitSize("HAPPY NEW YEAR", "700", Math.max(20, Math.min(46, fwCanvas.width * 0.045)), 20);
+      lines.push({ text: "HAPPY NEW YEAR", font: "700 " + smallSize + "px Arial, sans-serif", y: fwCanvas.height * 0.4 + bigSize * 0.85, step: 4, color: "#FFFFFF" });
+    }
 
     const points = [];
     lines.forEach(function (line) {
